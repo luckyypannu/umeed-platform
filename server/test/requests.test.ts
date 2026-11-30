@@ -19,7 +19,6 @@ import { createApp } from '../src/app.js'
 
 const frontendOrigin = 'http://localhost:3000'
 const sessionSecret = 'phase-four-request-test-secret-with-at-least-32-bytes'
-const jwtSecret = 'phase-four-jwt-test-secret-with-at-least-32-bytes'
 
 let mongo: MongoMemoryReplSet
 let app: ReturnType<typeof createApp>
@@ -104,7 +103,6 @@ before(async () => {
     MONGODB_URI: mongo.getUri(),
     MONGODB_DB_NAME: 'umeed_requests_test',
     SESSION_SECRET: sessionSecret,
-    JWT_SECRET: jwtSecret,
     FRONTEND_ORIGIN: frontendOrigin,
     LOG_LEVEL: 'silent',
   })
@@ -316,6 +314,11 @@ test('volunteer may view only assigned requests and submit completion workflow u
   assert.equal((await volunteer.get(`/api/v1/requests/${requestIds.assignedVolunteer}`)).status, 200)
   assert.equal((await volunteer.get(`/api/v1/requests/${requestIds.own}`)).status, 404)
   assert.equal((await agentFor('volunteerB').get(`/api/v1/requests/${requestIds.assignedVolunteer}`)).status, 404)
+
+  const fractionalRating = await stateChange(agentFor('seekerB'), 'seekerB')
+    .patch(`/api/v1/requests/${requestIds.assignedVolunteer}`)
+    .send({ rating: 4.5 })
+  assert.equal(fractionalRating.status, 400)
 
   const volunteerComplete = await stateChange(volunteer, 'volunteerA')
     .patch(`/api/v1/requests/${requestIds.assignedVolunteer}`)

@@ -20,7 +20,6 @@ import { createApp } from '../src/app.js'
 
 const frontendOrigin = 'http://localhost:3000'
 const sessionSecret = 'phase-five-private-test-secret-with-at-least-32-bytes'
-const jwtSecret = 'phase-five-jwt-test-secret-with-at-least-32-bytes'
 
 let mongo: MongoMemoryReplSet
 let app: ReturnType<typeof createApp>
@@ -92,7 +91,6 @@ before(async () => {
     MONGODB_URI: mongo.getUri(),
     MONGODB_DB_NAME: 'umeed_private_features_test',
     SESSION_SECRET: sessionSecret,
-    JWT_SECRET: jwtSecret,
     FRONTEND_ORIGIN: frontendOrigin,
     LOG_LEVEL: 'silent',
   })
@@ -257,6 +255,22 @@ test('anonymous chat capabilities isolate history and reject caller-supplied ses
   assert.equal('sessionId' in firstPost.body.userMessage, false)
   assert.equal('userId' in firstPost.body.userMessage, false)
 
+  const volunteerHelp = await request(app)
+    .post('/api/v1/chat')
+    .set('Origin', frontendOrigin)
+    .set('Cookie', firstCookie)
+    .send({ text: 'How can a volunteer help?' })
+  assert.equal(volunteerHelp.status, 200)
+  assert.match(volunteerHelp.body.assistantMessage.text, /volunteer account/)
+
+  const incidentalHi = await request(app)
+    .post('/api/v1/chat')
+    .set('Origin', frontendOrigin)
+    .set('Cookie', firstCookie)
+    .send({ text: 'Which things are in this community?' })
+  assert.equal(incidentalHi.status, 200)
+  assert.match(incidentalHi.body.assistantMessage.text, /rule-based assistant/)
+
   const arbitrarySession = await request(app)
     .post('/api/v1/chat')
     .set('Origin', frontendOrigin)
@@ -270,12 +284,13 @@ test('anonymous chat capabilities isolate history and reject caller-supplied ses
     .set('Origin', frontendOrigin)
     .send({ text: 'hello' })
   assert.equal(secondPost.status, 200)
+  assert.match(secondPost.body.assistantMessage.text, /^Hello\./)
   const secondCookie = getSetCookie(secondPost, 'umeed_chat_session')
   assert.notEqual(firstCookie, secondCookie)
 
   const firstRead = await request(app).get('/api/v1/chat').set('Cookie', firstCookie)
   const secondRead = await request(app).get('/api/v1/chat').set('Cookie', secondCookie)
-  assert.equal(firstRead.body.messages.length, 2)
+  assert.equal(firstRead.body.messages.length, 6)
   assert.equal(firstRead.body.messages[0].text, 'How do I submit a request?')
   assert.equal(secondRead.body.messages.length, 2)
   assert.equal(secondRead.body.messages[0].text, 'hello')

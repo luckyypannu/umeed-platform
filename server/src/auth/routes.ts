@@ -4,7 +4,6 @@ import type { ServerConfig } from '../config/env.js'
 import { Session } from '../models/session.js'
 import { User, type UserDocument, type UserRole, type UserStatus } from '../models/user.js'
 import {
-  createCompatibilityToken,
   createCsrfToken,
   createSessionToken,
   hashPassword,
@@ -15,6 +14,7 @@ import {
 } from './crypto.js'
 import {
   clearSessionCookie,
+  createLoginIpRateLimiter,
   createLoginRateLimiter,
   createRegistrationRateLimiter,
   requireCsrf,
@@ -130,13 +130,6 @@ function publicUser(user: UserDocument) {
   }
 }
 
-function compatibilityToken(user: UserDocument, config: ServerConfig): string {
-  return createCompatibilityToken(
-    { id: user._id.toString(), email: user.email, role: user.role },
-    config.JWT_SECRET,
-  )
-}
-
 export function createAuthRouter(config: ServerConfig) {
   const router = Router()
   const requireOrigin = requireFrontendOrigin(config)
@@ -227,6 +220,7 @@ export function createAuthRouter(config: ServerConfig) {
 
   router.post(
     '/login',
+    createLoginIpRateLimiter(),
     createLoginRateLimiter(config),
     requireOrigin,
     async (request, response) => {
@@ -267,7 +261,6 @@ export function createAuthRouter(config: ServerConfig) {
         success: true,
         user: publicUser(user),
         csrfToken: createCsrfToken(sessionToken, config.SESSION_SECRET),
-        compatibilityToken: compatibilityToken(user, config),
       })
     },
   )
@@ -294,7 +287,6 @@ export function createAuthRouter(config: ServerConfig) {
       success: true,
       user: publicUser(document),
       csrfToken: createCsrfToken(request.auth!.sessionToken, config.SESSION_SECRET),
-      compatibilityToken: compatibilityToken(document, config),
     })
   })
 
@@ -311,6 +303,23 @@ export function createAuthRouter(config: ServerConfig) {
       return
     }
 
+    if (
+      user.status === 'verified' &&
+      user.role === 'ngo' &&
+      (
+        parsed.data.orgName !== undefined ||
+        parsed.data.contactPerson !== undefined ||
+        parsed.data.address !== undefined ||
+        parsed.data.operatingCity !== undefined
+      )
+    ) {
+      response.status(403).json({
+        error: 'Contact an admin to change verified organization details',
+        requestId: request.id,
+      })
+      return
+    }
+
     user.set(parsed.data)
     await user.save()
     response.setHeader('Cache-Control', 'no-store')
@@ -318,7 +327,6 @@ export function createAuthRouter(config: ServerConfig) {
       success: true,
       user: publicUser(user),
       csrfToken: createCsrfToken(request.auth!.sessionToken, config.SESSION_SECRET),
-      compatibilityToken: compatibilityToken(user, config),
     })
   })
 
