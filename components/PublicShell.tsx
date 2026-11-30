@@ -326,7 +326,7 @@ export function HomePage({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
               <div className="p-4 rounded-2xl bg-[#fafcfa] border border-slate-100">
                 <span className="text-3xl sm:text-4xl font-extrabold text-[#135b3a] block">
-                  {statsLoading ? '—' : stats ? stats.totalRequests : '0'}
+                  {statsLoading || !stats ? '—' : stats.totalRequests}
                 </span>
                 <span className="text-xs font-bold text-slate-700 mt-1 block">Total Help Requests</span>
                 <span className="text-[11px] text-slate-400">Logged through platform</span>
@@ -334,7 +334,7 @@ export function HomePage({
 
               <div className="p-4 rounded-2xl bg-[#fafcfa] border border-slate-100">
                 <span className="text-3xl sm:text-4xl font-extrabold text-emerald-700 block">
-                  {statsLoading ? '—' : stats ? stats.resolvedRequests : '0'}
+                  {statsLoading || !stats ? '—' : stats.resolvedRequests}
                 </span>
                 <span className="text-xs font-bold text-slate-700 mt-1 block">Deliveries Completed</span>
                 <span className="text-[11px] text-slate-400">Verified by beneficiaries</span>
@@ -342,7 +342,7 @@ export function HomePage({
 
               <div className="p-4 rounded-2xl bg-[#fafcfa] border border-slate-100">
                 <span className="text-3xl sm:text-4xl font-extrabold text-sky-700 block">
-                  {statsLoading ? '—' : stats ? stats.registeredNgos : '0'}
+                  {statsLoading || !stats ? '—' : stats.registeredNgos}
                 </span>
                 <span className="text-xs font-bold text-slate-700 mt-1 block">Verified Partner NGOs</span>
                 <span className="text-[11px] text-slate-400">Screened organizations</span>
@@ -350,12 +350,17 @@ export function HomePage({
 
               <div className="p-4 rounded-2xl bg-[#fafcfa] border border-slate-100">
                 <span className="text-3xl sm:text-4xl font-extrabold text-amber-600 block">
-                  {statsLoading ? '—' : stats ? stats.activeVolunteers : '0'}
+                  {statsLoading || !stats ? '—' : stats.activeVolunteers}
                 </span>
                 <span className="text-xs font-bold text-slate-700 mt-1 block">Active Volunteers</span>
                 <span className="text-[11px] text-slate-400">Trained local responders</span>
               </div>
             </div>
+            {!statsLoading && !stats && (
+              <p className="text-xs text-slate-500 text-center mt-4" role="status">
+                Live numbers are unavailable right now. Please refresh in a minute.
+              </p>
+            )}
           </div>
         </section>
 
