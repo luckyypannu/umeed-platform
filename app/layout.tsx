@@ -1,27 +1,33 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import { Noto_Sans_Devanagari, Noto_Sans_Telugu, Noto_Sans_Gurmukhi } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import { ThemeProvider } from '../lib/theme-context'
 
-const notoDevanagari = Noto_Sans_Devanagari({
-  subsets: ['devanagari'],
-  weight: ['400', '700'],
+const notoDevanagari = localFont({
+  src: [
+    { path: './fonts/noto-sans-devanagari-devanagari-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/noto-sans-devanagari-devanagari-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-devanagari',
   display: 'swap',
 })
 
-const notoTelugu = Noto_Sans_Telugu({
-  subsets: ['telugu'],
-  weight: ['400', '700'],
+const notoTelugu = localFont({
+  src: [
+    { path: './fonts/noto-sans-telugu-telugu-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/noto-sans-telugu-telugu-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-telugu',
   display: 'swap',
 })
 
-const notoGurmukhi = Noto_Sans_Gurmukhi({
-  subsets: ['gurmukhi'],
-  weight: ['400', '700'],
+const notoGurmukhi = localFont({
+  src: [
+    { path: './fonts/noto-sans-gurmukhi-gurmukhi-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/noto-sans-gurmukhi-gurmukhi-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-gurmukhi',
   display: 'swap',
 })

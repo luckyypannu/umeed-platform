@@ -17,6 +17,7 @@ export default function LoginForm({
   const [role, setRole] = useState<Role>('seeker')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -81,11 +82,25 @@ export default function LoginForm({
         <input
           id="login-password"
           name="password"
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+      </label>
+
+      <label
+        htmlFor="login-show-password"
+        style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 400 }}
+      >
+        <input
+          id="login-show-password"
+          type="checkbox"
+          checked={showPassword}
+          onChange={(e) => setShowPassword(e.target.checked)}
+          style={{ width: 'auto' }}
+        />
+        Show password
       </label>
 
       <FormMessage message={error} />
